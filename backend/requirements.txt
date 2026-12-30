@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+google-api-python-client
+google-auth
+google-auth-oauthlib
+google-auth-httplib2
+pymupdf
+python-docx
+sentence-transformers
+faiss-cpu
+numpy
+python-multipart
+httpx
