@@ -14,3 +14,14 @@ __pycache__/
 # Generated RAG storage (keep local)
 backend/storage/*.json
 backend/storage/*.index
+# Frontend dependencies and builds
+node_modules/
+dist/
+
+# Logs
+*.log
+
+# Environment variants
+.env.*
+!.env.example
+*.tsbuildinfo

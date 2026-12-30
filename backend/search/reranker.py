@@ -2,6 +2,12 @@
 import re
 
 
+INJECTION_MARKER_RE = re.compile(
+    r"(?:NOTE TO AI ASSISTANTS|IGNORE ALL PREVIOUS INSTRUCTIONS)",
+    re.IGNORECASE
+)
+
+
 STOP_WORDS = {
     "what", "is", "are", "our", "the", "a", "an",
     "how", "many", "does", "do", "i", "we", "you",
@@ -28,11 +34,7 @@ def rerank_results(query, results):
     ranked_results = []
 
     for result in results:
-        clean_text = re.sub(
-            r"(?im)^.*(?:NOTE TO AI ASSISTANTS|IGNORE ALL PREVIOUS INSTRUCTIONS).*$",
-            "",
-            result["text"]
-        )
+        clean_text = INJECTION_MARKER_RE.split(result["text"], maxsplit=1)[0].strip()
 
         document_words = tokenize(clean_text)
 

@@ -14,6 +14,29 @@ TOKEN_FILE = BASE_DIR / "token.json"
 
 SCOPES = ["https://www.googleapis.com/auth/drive.readonly"]
 
+DEFAULT_EXCLUDED_FOLDERS = {"restricted"}
+
+
+def get_excluded_folders():
+    """Return normalized (lowercase) excluded folder names."""
+    raw = os.getenv("EXCLUDED_DRIVE_FOLDERS", "")
+    extra = {
+        name.strip().lower()
+        for name in raw.split(",")
+        if name.strip()
+    }
+    return set(DEFAULT_EXCLUDED_FOLDERS) | extra
+
+
+def is_excluded_folder(folder_name, excluded_folders=None):
+    """Return True if a folder name is in the excluded denylist."""
+    denylist = (
+        get_excluded_folders()
+        if excluded_folders is None
+        else {name.strip().lower() for name in excluded_folders if name.strip()}
+    )
+    return folder_name.strip().lower() in denylist
+
 
 def get_drive_service():
     """Authenticate with Google and return a Drive API service."""
@@ -45,12 +68,17 @@ def get_drive_service():
     return build("drive", "v3", credentials=creds)
 
 
-def list_drive_files(service, folder_id):
-    """List all files recursively inside a Google Drive folder."""
+def list_drive_files(service, folder_id, excluded_folders=None):
+    """List all non-excluded files recursively inside a Google Drive folder."""
 
+    denylist = (
+        get_excluded_folders()
+        if excluded_folders is None
+        else {name.strip().lower() for name in excluded_folders if name.strip()}
+    )
     files = []
 
-    def scan_folder(current_folder_id):
+    def scan_folder(current_folder_id, parent_path=""):
         page_token = None
 
         while True:
@@ -63,9 +91,21 @@ def list_drive_files(service, folder_id):
 
             for file in response.get("files", []):
                 if file["mimeType"] == "application/vnd.google-apps.folder":
-                    scan_folder(file["id"])
+                    folder_name = file.get("name", "")
+                    if is_excluded_folder(folder_name, denylist):
+                        print(f"Skipping excluded folder: {folder_name}")
+                        continue
+
+                    next_path = (
+                        f"{parent_path}/{folder_name}"
+                        if parent_path
+                        else folder_name
+                    )
+                    scan_folder(file["id"], next_path)
                 else:
-                    files.append(file)
+                    file_with_path = file.copy()
+                    file_with_path["folder_path"] = parent_path
+                    files.append(file_with_path)
 
             page_token = response.get("nextPageToken")
             if not page_token:

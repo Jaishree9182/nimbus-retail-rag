@@ -1,5 +1,5 @@
 
-def chunk_text(text, doc_id, file_name, chunk_size=180, overlap=30):
+def chunk_text(text, doc_id, file_name, chunk_size=180, overlap=30, folder_path=""):
     """Split document text into overlapping word-based chunks."""
 
     words = text.split()
@@ -23,6 +23,7 @@ def chunk_text(text, doc_id, file_name, chunk_size=180, overlap=30):
             "chunk_id": f"{doc_id}_{chunk_number}",
             "doc_id": doc_id,
             "file_name": file_name,
+            "folder_path": folder_path,
             "source": "gdrive",
             "chunk_index": chunk_number,
             "text": chunk_content

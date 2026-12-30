@@ -81,6 +81,7 @@ def sync_drive():
     for file_metadata in files:
         file_id = file_metadata["id"]
         file_name = file_metadata["name"]
+        folder_path = file_metadata.get("folder_path", "")
         mime_type = file_metadata["mimeType"]
         modified_time = file_metadata.get("modifiedTime")
         checksum = file_metadata.get("md5Checksum")
@@ -103,6 +104,7 @@ def sync_drive():
 
             new_registry[file_id] = previous.copy()
             new_registry[file_id]["md5_checksum"] = checksum
+            new_registry[file_id]["folder_path"] = folder_path
 
             stats["unchanged"] += 1
             continue
@@ -127,6 +129,7 @@ def sync_drive():
 
                 new_registry[file_id] = {
                     "file_name": file_name,
+                    "folder_path": folder_path,
                     "mime_type": mime_type,
                     "modified_time": modified_time,
                     "md5_checksum": checksum,
@@ -140,7 +143,8 @@ def sync_drive():
             chunks = chunk_text(
                 extracted["text"],
                 doc_id=file_id,
-                file_name=file_name
+                file_name=file_name,
+                folder_path=folder_path
             )
 
             texts = [chunk["text"] for chunk in chunks]
@@ -151,6 +155,7 @@ def sync_drive():
 
             new_registry[file_id] = {
                 "file_name": file_name,
+                "folder_path": folder_path,
                 "mime_type": mime_type,
                 "modified_time": modified_time,
                 "md5_checksum": checksum,
